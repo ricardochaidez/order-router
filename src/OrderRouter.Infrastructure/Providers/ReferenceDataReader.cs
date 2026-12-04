@@ -17,6 +17,7 @@ public sealed class ReferenceDataReader(IOrderRouterDataContext context) : IRefe
         IEnumerable<Category> categories,
         CancellationToken ct = default)
     {
+        // TODO: Potential caching here, fetch all suppliers and perform lookup in memory
         ArgumentNullException.ThrowIfNull(categories);
 
         // default(Category) has no value; skip it rather than throw: it cannot match any supplier.

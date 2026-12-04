@@ -97,13 +97,17 @@ public class RouteStorageApiTests(ReferenceDataFixture fixture)
 
         await PostAsync(factory, "/api/v1/route", Routable(orderId));
 
+        // created_at comes from the app's clock, so both bounds must too: the database's now() runs on the
+        // container's clock, which can lag the host (e.g. Docker on macOS after sleep).
+        var after = DateTimeOffset.UtcNow.AddMinutes(1);
+
         Assert.Equal(
             ["control|disabled|exact"],
             await QueryAsync(
                 "SELECT (experiment_arms -> 'exp3_partial_routing' ->> 'arm') || '|' || (experiment_arms -> 'exp3_partial_routing' ->> 'reason') || '|' || search_mode " +
                 $"FROM routing_orders WHERE order_id = '{orderId}'"));
         Assert.False(string.IsNullOrWhiteSpace(Assert.Single(await QueryAsync($"SELECT config_version FROM routing_orders WHERE order_id = '{orderId}'"))));
-        Assert.Equal(["true"], await QueryAsync($"SELECT (created_at > '{before:O}'::timestamptz AND created_at <= now())::text FROM routing_orders WHERE order_id = '{orderId}'"));
+        Assert.Equal(["true"], await QueryAsync($"SELECT (created_at > '{before:O}'::timestamptz AND created_at < '{after:O}'::timestamptz)::text FROM routing_orders WHERE order_id = '{orderId}'"));
     }
 
     // AC4

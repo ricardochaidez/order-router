@@ -21,6 +21,7 @@ public sealed class ProductCatalog(IOrderRouterDataContext context) : IProductCa
         IReadOnlyCollection<ProductCodeKey> keys,
         CancellationToken ct = default)
     {
+        // TODO: Products don't change that often we have opportunity to cache this.
         ArgumentNullException.ThrowIfNull(keys);
 
         // Nothing to look up: skip the round trip.
